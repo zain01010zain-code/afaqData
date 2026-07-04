@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معرض الصور</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Cairo", sans-serif;
+      background: #000;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* ✅ القائمة */
+    nav {
+      background: #0a0a0a;
+      display: flex;
+      justify-content: center; /* المحتوى في المنتصف */
+      align-items: center;
+      padding: 15px 40px;
+      border-bottom: 1px solid #222;
+      gap: 50px; /* مسافة بين الشعار والقائمة */
+      flex-wrap: wrap; /* يجعلها متجاوبة على الشاشات الصغيرة */
+    }
+    nav .logo {
+      color: #00ffb3;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    nav ul {
+      display: flex;
+      gap: 25px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    nav ul li a {
+      text-decoration: none;
+      color: #ccc;
+      transition: 0.3s;
+    }
+    nav ul li a:hover {
+      color: #00ffb3;
+    }
+
+    /* ✅ شبكة الصور */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px;
+      padding: 30px;
+    }
+    .gallery img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s ease-in-out;
+    }
+    .gallery img:hover {
+      transform: scale(1.04);
+    }
+
+    /* ✅ عرض الصورة */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.98);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .lightbox.show {
+      display: flex;
+    }
+    .lightbox img {
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background-color: #000;
+    }
+
+    /* ✅ الأزرار */
+    .lightbox .close,
+    .lightbox .prev,
+    .lightbox .next {
+      position: absolute;
+      color: #fff;
+      font-size: 40px;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.2s;
+    }
+    .lightbox .close:hover,
+    .lightbox .prev:hover,
+    .lightbox .next:hover {
+      color: #00ffb3;
+    }
+    .lightbox .close {
+      top: 20px;
+      right: 30px;
+    }
+    .lightbox .prev {
+      left: 40px;
+    }
+    .lightbox .next {
+      right: 40px;
+    }
+
+    @media (max-width: 600px) {
+      nav {
+        gap: 20px;
+      }
+      .lightbox .prev { left: 15px; }
+      .lightbox .next { right: 15px; }
+      .lightbox .close { right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ✅ القائمة -->
+
+
+  <!-- ✅ المعرض -->
+  <section class="gallery">
+    <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200" alt="">
+    <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?w=1200" alt="">
+    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200" alt="">
+    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200" alt="">
+    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200" alt="">
+    <img src="https://images.unsplash.com/photo-1470770903676-69b98201ea1c?w=1200" alt="">
+    <img src="https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=1200" alt="">
+    <img src="https://images.unsplash.com/photo-1493244040629-496f6d136cc3?w=1200" alt="">
+  </section>
+
+  <!-- ✅ نافذة العرض -->
+  <div class="lightbox">
+    <span class="close">&times;</span>
+    <span class="prev">&#10094;</span>
+    <img src="" alt="">
+    <span class="next">&#10095;</span>
+  </div>
+
+  <script>
+    const galleryImgs = document.querySelectorAll(".gallery img");
+    const lightbox = document.querySelector(".lightbox");
+    const lightboxImg = lightbox.querySelector("img");
+    const closeBtn = lightbox.querySelector(".close");
+    const prevBtn = lightbox.querySelector(".prev");
+    const nextBtn = lightbox.querySelector(".next");
+
+    let currentIndex = 0;
+
+    // ✅ فتح الصورة
+    galleryImgs.forEach((img, i) => {
+      img.addEventListener("click", () => {
+        currentIndex = i;
+        showImage();
+        lightbox.classList.add("show");
+        document.body.style.overflow = "hidden"; // منع التمرير بالخلفية
+      });
+    });
+
+    // ✅ عرض الصورة الحالية
+    function showImage() {
+      lightboxImg.src = galleryImgs[currentIndex].src;
+    }
+
+    // ✅ التنقل بين الصور
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % galleryImgs.length;
+      showImage();
+    });
+    prevBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + galleryImgs.length) % galleryImgs.length;
+      showImage();
+    });
+
+    // ✅ غلق العرض
+    closeBtn.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    function closeLightbox() {
+      lightbox.classList.remove("show");
+      document.body.style.overflow = "auto";
+    }
+
+    // ✅ تحكم بالكيبورد
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("show")) return;
+      if (e.key === "ArrowRight") nextBtn.click();
+      if (e.key === "ArrowLeft") prevBtn.click();
+      if (e.key === "Escape") closeLightbox();
+    });
+
+    // ✅ تحميل مسبق للصور
+    galleryImgs.forEach((img) => {
+      const preload = new Image();
+      preload.src = img.src;
+    });
+  </script>
+</body>
+</html>
